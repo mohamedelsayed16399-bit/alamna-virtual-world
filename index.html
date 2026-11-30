@@ -66,6 +66,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:sy
 #loading{position:fixed;inset:0;background:#101830;z-index:40;display:flex;align-items:center;justify-content:center;font-size:22px;flex-direction:column;gap:10px}
 </style>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -104,5 +105,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:sy
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
 </script>
+<!-- زر تثبيت التطبيق (PWA) -->
+<button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
+<div id="pwa-install-help" hidden>
+  <p><strong>تثبيت يدوي:</strong></p>
+  <ul>
+    <li>أندرويد (Chrome): قائمة ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+    <li>آيفون (Safari): زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
+    <li>كمبيوتر (Chrome/Edge): أيقونة التثبيت في شريط العنوان ← «تثبيت».</li>
+  </ul>
+</div>
+<script src="./install.js" defer></script>
 </body>
 </html>
