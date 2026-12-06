@@ -1026,7 +1026,7 @@ function buildPbk(){
 function pbkStart(){
  const H=innerHeight<420,W=Math.min(innerWidth-50,360),CW=H?150:Math.min(W,260),CH=H?150:Math.round(CW*0.85);
  const KEY='alamna_pbk';
- const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+ const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(u=>typeof u==='string'&&u.startsWith('data:image/')):[]}catch(e){return[]}};
  const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}};
  const BG=['سما','غروب','ليل','عشب','وردي'],FC=['#ffa94d','#74c0fc','#8ce99a','#d0a0ff','#e8c39e'];
  const S={bg:0,face:0,hat:0,gl:0,cr:0,ht:0};
@@ -1061,7 +1061,7 @@ function pbkStart(){
    snap=()=>{const t=document.createElement('canvas');t.width=160;t.height=Math.round(160*CH/CW);const tx=t.getContext('2d');draw(tx,160,t.height,performance.now());const url=t.toDataURL('image/jpeg',0.6);const a=load();a.unshift(url);while(a.length>6)a.pop();if(!save(a)){msg('مفيش مساحة تخزين');sfx('err');return false}
     me.pbkGames=(me.pbkGames||0)+1;me.pbkBest=me.pbkGames;sfx('win');let m='📸 اتحفظت! عندك '+a.length+' صور';const d=today();if(me.pbkD!==d){me.pbkD=d;me.coins++;updCoins();m+=' · +1🪙 أول صورة النهاردة'}saveMe();msg(m);return true};
    $('pbSn').onclick=()=>{snap()};
-   $('pbGa').onclick=()=>{const a=load();c.innerHTML='<h2 style="margin:4px">🖼️ صوري ('+a.length+')</h2><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+(a.length?a.map((u,i)=>'<div style="text-align:center"><img src="'+u+'" style="width:110px;border-radius:8px;display:block"><button class="btn d pbDel" data-i="'+i+'" style="width:auto!important;display:inline-block!important;padding:4px 8px;font-size:12px;margin-top:2px">احذف</button></div>').join(''):'<div>لسه مفيش صور</div>')+'</div><div class="row"><button class="btn" id="pbBk">رجوع</button></div>';
+   $('pbGa').onclick=()=>{const a=load();c.innerHTML='<h2 style="margin:4px">🖼️ صوري ('+a.length+')</h2><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+(a.length?a.map((u,i)=>'<div style="text-align:center"><img src="'+esc(u)+'" style="width:110px;border-radius:8px;display:block"><button class="btn d pbDel" data-i="'+i+'" style="width:auto!important;display:inline-block!important;padding:4px 8px;font-size:12px;margin-top:2px">احذف</button></div>').join(''):'<div>لسه مفيش صور</div>')+'</div><div class="row"><button class="btn" id="pbBk">رجوع</button></div>';
     c.querySelectorAll('.pbDel').forEach(b=>b.onclick=()=>{const a2=load();a2.splice(+b.dataset.i,1);save(a2);pbkStart();setTimeout(()=>$('pbGa')&&$('pbGa').click(),50)});$('pbBk').onclick=pbkStart};
    $('pbX').onclick=()=>{$('modal').style.display='none'};msg('اختار شكلك والتقط!');requestAnimationFrame(loop)})};
  main()}

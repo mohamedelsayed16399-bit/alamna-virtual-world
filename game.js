@@ -25,6 +25,16 @@ let me;
 try{me=JSON.parse(localStorage.getItem('ealam_me')||'null')}catch(e){me=null}
 if(!me||!me.id){me={id:rnd(6),name:'زائر'+Math.floor(Math.random()*900+100),body:Math.floor(Math.random()*12),head:0,hat:0,coins:150,floor:0,wall:0,items:DEFAULT_ITEMS.map(a=>a.slice()),friends:[],best:0}}
 if(!Array.isArray(me.items))me.items=DEFAULT_ITEMS.map(a=>a.slice());if(!Array.isArray(me.friends))me.friends=[];me.best=me.best||0;if(!Array.isArray(me.owned))me.owned=[];if(!me.daily||typeof me.daily!=='object')me.daily={d:'',streak:0};me.coins=Math.max(0,+me.coins||0);
+/* XSS hardening: sanitize localStorage-loaded profile before any rendering.
+   String fields lose HTML metacharacters; numeric-looking strings become numbers;
+   nested daily-cap objects get the same treatment. Legit app-written values are unaffected. */
+me.name=String(me.name==null?'':me.name).replace(/[<>"'&]/g,'').slice(0,16)||'لاعب';
+me.pname=String(me.pname||'').replace(/[<>"'&]/g,'').slice(0,10);
+if(!/^[A-Z0-9]{4,12}$/.test(me.id||''))me.id=rnd(6);
+me.friends=me.friends.filter(f=>f&&typeof f==='object').map(f=>({code:String(f.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),name:String(f.name||'').replace(/[<>"'&]/g,'').slice(0,16)})).filter(f=>f.code);
+if(Array.isArray(me.blk))me.blk=me.blk.filter(e=>e&&typeof e==='object').map(e=>({i:String(e.i||'').replace(/[<>"'&]/g,'').slice(0,12),n:String(e.n||'').replace(/[<>"'&]/g,'').slice(0,16)}));
+me.tricks=Array.isArray(me.tricks)?me.tricks.filter(t=>TRICKS.includes(t)):[];
+for(const k of Object.keys(me)){const v=me[k];if(typeof v==='string'&&k!=='name'&&k!=='pname'&&k!=='id'){const n=+v;if(v.trim()!==''&&isFinite(n))me[k]=n;else me[k]=v.replace(/[<>"'&]/g,'')}else if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k2 of Object.keys(v)){const v2=v[k2];if(typeof v2==='string'){const n2=+v2;if(v2.trim()!==''&&isFinite(n2))v[k2]=n2;else v[k2]=v2.replace(/[<>"'&]/g,'')}}}}
 function saveMe(){try{localStorage.setItem('ealam_me',JSON.stringify(me))}catch(e){}updCoins()}
 function updCoins(){$('coins').textContent='🪙 '+me.coins}
 /* ===================== three setup ===================== */
@@ -671,6 +681,7 @@ const URLRX=/(https?:\/\/\S+|www\.\S+|\b\S+\.(com|net|org|io|me|ly|xyz|app|gg|tk
 const PIIRX=/(\+?\d[\d\s\-.]{7,}\d|[\w.+-]+@[\w-]+\.[\w.]+)/g;
 const str=(s,n)=>{let r=String(s==null?'':s).replace(/[\u0000-\u001f<>\u200b-\u200f\u202a-\u202e\u2060\ufeff\u0640]/g,'').replace(/(.)\1{4,}/gu,'$1$1$1$1').slice(0,n).replace(/(^|\s)((?:[^\s][ .]){5,}[^\s])(?=\s|$)/g,(m,p,q)=>p+q.replace(/[ .]/g,'')).replace(BADRX,m=>'*'.repeat(Math.min(m.length,4))).replace(/([0-9])\uFE0F?\u20E3/g,'$1').replace(URLRX,'[رابط]').replace(/\S*(?:\s\.\s?|\bdot\s+|\sنقطة\s+)(?:com|net|org|xyz|info)\b/gi,'[رابط]').replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-1632)).replace(PIIRX,'[محجوب]');return modBad(r)?'***':r};
 const num=(v,a,b,d=0)=>{v=+v;return isFinite(v)?clamp(v,a,b):d};
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 function getRemote(m){
 let r=remotes.get(m.i);
 const app={b:num(m.b,0,29,0)|0,h:num(m.h,0,20,0)|0,a:num(m.a,0,50,0)|0,p:num(m.p,0,30,0)|0,l:num(m.l,0,50,0)|0,q:num(m.q,0,30,0)|0,pn:str(m.pn,10)};
