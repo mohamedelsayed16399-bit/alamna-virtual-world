@@ -66,6 +66,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:sy
 #loading{position:fixed;inset:0;background:#101830;z-index:40;display:flex;align-items:center;justify-content:center;font-size:22px;flex-direction:column;gap:10px}
 </style>
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
@@ -94,13 +96,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:sy
 <div id="toast"></div>
 <div id="loading"><div>🌍</div><div>جاري تحميل عالمنا…</div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="game.js?v=328"></script>
-<script src="game2.js?v=328"></script>
-<script src="game3.js?v=328"></script>
-<script src="game4.js?v=328"></script>
-<script src="game5.js?v=328"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js" defer></script>
+<script src="game.js?v=328" defer></script>
+<script src="game2.js?v=328" defer></script>
+<script src="game3.js?v=328" defer></script>
+<script src="game4.js?v=328" defer></script>
+<script src="game5.js?v=328" defer></script>
 
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
