@@ -402,7 +402,7 @@ function artStart(){
 /* R273: music box */
 let mbh=null,mbT=null,mbCount=0;
 const MBF=[1046.5,880,784,659.3,587.3,523.3];
-function mbTone(f,d){if(me&&me.mute)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);mbCount++}catch(e){}}
+function mbTone(f,d){if(me&&me.mute)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'){var _rp=AC.resume();if(_rp&&_rp.catch)_rp.catch(function(){});}const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);mbCount++}catch(e){}}
 function mbLoad(){try{const a=JSON.parse(localStorage.getItem('ealam_mbx')||'null');if(a&&Array.isArray(a.g)&&a.g.length===8)return{g:a.g.map(r=>Array.from({length:6},(_,i)=>r[i]?1:0)),tp:[0,1,2].includes(a.tp)?a.tp:1}}catch(e){}return null}
 const MBTP=[0.32,0.22,0.14];
 function mbPlay(tune){clearInterval(mbT);let s=0;const st=()=>{tune.g[s].forEach((v,r)=>{if(v)mbTone(MBF[r],0.35)});s++;if(s>=8){clearInterval(mbT);mbT=null}};st();if(s<8)mbT=setInterval(st,MBTP[tune.tp]*1000)}
