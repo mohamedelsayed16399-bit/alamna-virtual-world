@@ -136,8 +136,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function share(){
     var url=location.origin+location.pathname;
     var txt=String.fromCodePoint(0x1F30D)+' عالمنا — عالم افتراضي عربي في المتصفح، ادخل ولفّ العالم: ';
-    try{ if(navigator.share){ navigator.share({title:'عالمنا',text:txt,url:url}).catch(function(){}); return; } }catch(e){}
-    location.href='https://wa.me/?text='+encodeURIComponent(txt+url);
+    function wa(){ location.href='https://wa.me/?text='+encodeURIComponent(txt+url); }
+    try{ if(navigator.share){ navigator.share({title:'عالمنا',text:txt,url:url}).catch(wa); return; } }catch(e){}
+    wa();
   }
   if(b) b.addEventListener('click',share);
   function netUI(msg,pat){
