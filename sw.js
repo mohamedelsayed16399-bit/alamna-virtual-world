@@ -1,9 +1,10 @@
-// sw.js — عالمنا: أوفلاين شغال فعلاً (v8)
-// اللي اتغير عن النسخة القديمة:
-// 1) المكتبات الخارجية (three.js و mqtt) بقت بتتخزن في الكاش، قبل كده مكانت بتتخزن فالعالم مكانش بيفتح أوفلاين.
-// 2) الفولباك لملف index.html بقى للتنقّل بس (mode === 'navigate')، قبل كده كان بيرجّع HTML مكان أي ملف JS يفشل.
-// 3) كل ملف بيتخزن لوحده، فلو حاجة واحدة فشلت الباقي بيكمّل (قبل كده addAll كان بيفشل التثبيت كله).
-const CACHE = 'alamna-virtual-world-v8';
+// sw.js — عالمنا: أوفلاين شغال + التحديثات بتوصل (v9)
+// اللي اتغير:
+// 1) المكتبات الخارجية (three.js و mqtt) بتتخزن في الكاش — قبل كده العالم مكانش بيفتح أوفلاين.
+// 2) الفولباك لـ index.html بقى للتنقّل بس، مش لأي ملف JS يفشل.
+// 3) كل ملف بيتخزن لوحده، فلو واحد فشل الباقي بيكمّل.
+// 4) الصفحة بقت network-first: أي تحديث بيوصل من أول زيارة، والكاش بديل لما النت يقطع.
+const CACHE = 'alamna-virtual-world-v9';
 const PREFIX = 'alamna-virtual-world-';
 const CORE = [
   './',
@@ -48,17 +49,42 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const sameOrigin = url.origin === self.location.origin;
+
+  // الصفحة: نجرب الشبكة الأول (عشان التحديثات)، والكاش بديل
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        const c = await caches.open(CACHE);
+        c.put('./index.html', fresh.clone());
+        return fresh;
+      } catch (_) {
+        const hit = await caches.match('./index.html');
+        return hit || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // ملفات الموقع: من الكاش فورًا + تحديث في الخلفية
+  if (sameOrigin) {
+    e.respondWith((async () => {
+      const hit = await caches.match(req, { ignoreSearch: true });
+      const net = fetch(req).then((res) => {
+        if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
+        return res;
+      }).catch(() => null);
+      return hit || (await net) || Response.error();
+    })());
+    return;
+  }
+
+  // المكتبات الخارجية: من الكاش، وإلا الشبكة
   e.respondWith((async () => {
     const hit = await caches.match(req, { ignoreSearch: true });
     if (hit) return hit;
-    try {
-      return await fetch(req);
-    } catch (err) {
-      if (req.mode === 'navigate') {
-        const page = await caches.match('./index.html');
-        if (page) return page;
-      }
-      return Response.error();
-    }
+    try { return await fetch(req); } catch (_) { return Response.error(); }
   })());
 });
