@@ -90,6 +90,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:sy
 <button class="btn r" id="bEdit" hidden><span>🛋️</span>فرّش</button>
 <button class="btn o" id="bQ"><span>🎯</span>مهام</button>
 <button class="btn d" id="bInfo"><span>ℹ️</span>مساعدة</button>
+<button class="btn g" id="bShare"><span>📤</span>شارك</button>
 </div>
 <button class="btn" id="act"></button>
 <div id="modal"><div class="card" id="mcard"></div></div>
@@ -118,5 +119,27 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   </ul>
 </div>
 <script src="./install.js" defer></script>
+
+<!-- مشاركة العالم + مؤشر الاتصال -->
+<script>
+(function(){
+  var b=document.getElementById('bShare');
+  function share(){
+    var url=location.origin+location.pathname;
+    var txt=String.fromCodePoint(0x1F30D)+' عالمنا — عالم افتراضي عربي في المتصفح، ادخل ولفّ العالم: ';
+    try{ if(navigator.share){ navigator.share({title:'عالمنا',text:txt,url:url}).catch(function(){}); return; } }catch(e){}
+    var link='https://wa.me/?text='+encodeURIComponent(txt+url);
+    var w=window.open(link,'_blank'); if(!w) location.href=link;
+  }
+  if(b) b.addEventListener('click',share);
+  function netUI(msg,pat){
+    var t=document.getElementById('toast');
+    if(t){ t.textContent=msg; t.style.display='block'; clearTimeout(t._nt); t._nt=setTimeout(function(){t.style.display='none';},2600); }
+    try{ if(navigator.vibrate) navigator.vibrate(pat); }catch(e){}
+  }
+  window.addEventListener('online',function(){netUI(String.fromCodePoint(0x1F310)+' رجع الاتصال',20);});
+  window.addEventListener('offline',function(){netUI(String.fromCodePoint(0x1F4F4)+' مفيش نت — العالم شغال من الكاش',60);});
+})();
+</script>
 </body>
 </html>
