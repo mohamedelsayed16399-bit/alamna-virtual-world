@@ -69,6 +69,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101830;font-family:sy
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="apple-touch-icon" href="icon.svg">
+
+<style>
+/* شريط سفلي: الـ9 أزرار يدخلوا في عرض 360 من غير سكرول */
+@media (max-width:420px){
+  #bar{gap:2px;padding-left:4px;padding-right:4px}
+  #bar .btn{min-width:0;padding:5px 1px;font-size:10px}
+  #bar .btn span{font-size:16px}
+}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
