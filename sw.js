@@ -1,10 +1,10 @@
-// sw.js — عالمنا: أوفلاين شغال + التحديثات بتوصل (v9)
+// sw.js — عالمنا: أوفلاين شغال + التحديثات بتوصل (v10)
 // اللي اتغير:
 // 1) المكتبات الخارجية (three.js و mqtt) بتتخزن في الكاش — قبل كده العالم مكانش بيفتح أوفلاين.
 // 2) الفولباك لـ index.html بقى للتنقّل بس، مش لأي ملف JS يفشل.
 // 3) كل ملف بيتخزن لوحده، فلو واحد فشل الباقي بيكمّل.
 // 4) الصفحة بقت network-first: أي تحديث بيوصل من أول زيارة، والكاش بديل لما النت يقطع.
-const CACHE = 'alamna-virtual-world-v9';
+const CACHE = 'alamna-virtual-world-v10';
 const PREFIX = 'alamna-virtual-world-';
 const CORE = [
   './',
@@ -14,12 +14,12 @@ const CORE = [
   './game3.js',
   './game4.js',
   './game5.js',
+  './three.min.js',
   './install.js',
   './manifest.json',
   './icon.svg'
 ];
 const LIBS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
   'https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js'
 ];
 
